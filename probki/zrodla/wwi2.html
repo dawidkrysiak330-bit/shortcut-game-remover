@@ -1,0 +1,109 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1080,H=1920;
+const clamp=t=>Math.max(0,Math.min(1,t)),ease=t=>{t=clamp(t);return 1-Math.pow(1-t,3)},lerp=(a,b,t)=>a+(b-a)*t;
+const C={paper:'#efe3c8',paper2:'#e3d3b0',red:'#b23a2a',navy:'#1f2a44',khaki:'#8a8a5c',grau:'#6b6f5e',dark:'#2b2a26',olive:'#4f5a3a',metal:'#5b5f58',metal2:'#7d8279',wood:'#9a6a3e',wood2:'#7a5030'};
+const g=document.createElement('canvas');g.width=540;g.height=960;const gx=g.getContext('2d');const id=gx.createImageData(540,960);
+for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=26;}gx.putImageData(id,0,0);
+function rr(cl,X,Y,w,h,r){x.fillStyle=cl;x.beginPath();x.roundRect(X,Y,w,h,r);x.fill();}
+function poly(cl,p){x.fillStyle=cl;x.beginPath();x.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)x.lineTo(p[i],p[i+1]);x.closePath();x.fill();}
+function circ(cl,X,Y,r){x.fillStyle=cl;x.beginPath();x.arc(X,Y,r,0,7);x.fill();}
+function txt(s,X,Y,size,cl,a=1,align='center',w=800){if(a<=0)return;x.save();x.globalAlpha=a;x.font=w+' '+size+'px "DejaVu Sans",sans-serif';x.textAlign=align;x.fillStyle=cl;x.fillText(s,X,Y);x.restore();}
+function banner(s,Y,a,cl=C.red,tc=C.paper,size=64){if(a<=0)return;x.save();x.globalAlpha=a;x.font='800 '+size+'px "DejaVu Sans"';const w=x.measureText(s).width+80;const X=W/2-w/2;
+ const sl=lerp(-W,0,ease(a));x.translate(sl,0);poly(cl,[X-20,Y-size*0.95,X+w+20,Y-size*0.95,X+w,Y+size*0.4,X,Y+size*0.4]);x.fillStyle=tc;x.textAlign='center';x.fillText(s,W/2,Y);x.restore();}
+// stick grenade (generic RG-14 silhouette)
+function grenade(X,Y,s,rot){x.save();x.translate(X,Y);x.rotate(rot);x.scale(s,s);
+ rr(C.metal,-28,30,56,360,20);rr(C.metal2,-28,30,18,360,10);               // metal handle tube
+ rr(C.dark,-32,150,64,10,5);rr(C.dark,-32,300,64,10,5);                    // rings
+ rr(C.metal,-36,380,72,24,8);                                              // end cap
+ poly(C.metal,[-80,0,80,0,40,50,-40,50]);                                  // taper to handle
+ rr(C.metal,-80,-230,160,240,24);rr(C.metal2,-80,-230,48,240,24);          // cylindrical head
+ rr(C.dark,-80,-30,160,10,4);                                              // seam
+ rr(C.metal2,-14,-262,28,40,6);                                            // top
+ x.restore();}
+function soldier(X,Y,s,cl){x.save();x.translate(X,Y);x.scale(s,s);x.fillStyle=cl;
+ x.beginPath();x.arc(0,-250,34,0,7);x.fill();                          // head
+ rr(cl,-48,-290,96,16,6);rr(cl,-30,-310,60,26,10);                     // cap
+ poly(cl,[-55,-210,55,-210,70,0,-70,0]);                              // coat
+ rr(cl,40,-205,22,140,11);poly(cl,[-70,-200,-48,-210,-120,-420,-136,-412]);// arm + rifle
+ x.restore();}
+function wire(Y,ph,cl){x.strokeStyle=cl;x.lineWidth=5;x.beginPath();for(let X=-20;X<=W+20;X+=12)x.lineTo(X,Y+Math.sin(X/30+ph)*12);x.stroke();
+ for(let X=10;X<W;X+=60){x.beginPath();x.moveTo(X-10,Y-14);x.lineTo(X+10,Y+14);x.moveTo(X+10,Y-14);x.lineTo(X-10,Y+14);x.stroke();}
+ for(let X=60;X<W;X+=240)rr(cl,X,Y-60,10,110,3);}
+function trench(t,dark){
+ x.fillStyle=dark?'#cdbb93':C.paper2;x.fillRect(0,1240,W,H-1240);
+ poly(dark?'#a99872':'#d4c19a',[0,1240,W,1240,W,1300,0,1330]);
+ wire(1205,t*0.3,dark?'#5a5546':'#7a735e');
+ for(let i=0;i<5;i++)soldier(150+i*200+Math.sin(i)*20,1560+(i%2)*40,0.9+(i%2)*0.15,i%2?C.grau:C.olive);
+ x.fillStyle=C.khaki;x.fillRect(0,1560,W,H-1560);for(let i=0;i<14;i++)rr(C.olive,i*80,1560,70,40,8);}
+function base(t){
+ x.fillStyle=C.paper;x.fillRect(0,0,W,H);
+ // sun rays poster background
+ x.save();x.translate(W/2,1150);x.rotate(t*0.05);for(let i=0;i<24;i++){x.rotate(Math.PI/12);if(i%2)poly('#e6d6b2',[0,0,-90,-1400,90,-1400]);}x.restore();
+ trench(t,false);
+ // SCENE 1 0-3.5: title
+ const s1=1-ease((t-3.2)/0.4);
+ banner('1914',330,ease((t-0.2)/0.5)*s1,C.navy,C.paper,70);
+ txt('Carski',W/2,520,120,C.navy,ease((t-0.6)/0.5)*s1);
+ txt('granat ręczny',W/2,650,104,C.red,ease((t-1.0)/0.5)*s1);
+ txt('zaprojektował… Polak?',W/2,780,58,C.dark,ease((t-1.8)/0.5)*s1,'center',700);
+ // grenade flies in, stays to 11s
+ const gIn=ease((t-2.6)/0.9),gOut=ease((t-10.6)/0.5);
+ if(gIn>0&&gOut<1){const gxp=lerp(W+300,W/2,gIn)-gOut*900,gy=lerp(1100,900,gIn)+Math.sin(t*1.5)*12;grenade(gxp,gy-80,1.25,lerp(1.5,-0.25,gIn)+Math.sin(t)*0.04);}
+ // SCENE 2 3.6-7: name
+ const s2=ease((t-3.6)/0.5)*(1-ease((t-7.1)/0.4));
+ banner('GRANAT RDUŁTOWSKIEGO',250,s2,C.red,C.paper,62);
+ txt('wz. 1912 i wz. 1914',W/2,370,56,C.navy,s2,'center',700);
+ if(s2>0){x.globalAlpha=s2;x.strokeStyle=C.dark;x.lineWidth=4;x.setLineDash([12,10]);
+  x.beginPath();x.moveTo(W/2+120,760);x.lineTo(880,600);x.moveTo(W/2-10,1080);x.lineTo(230,1080);x.stroke();x.setLineDash([]);
+  txt('głowica',880,585,46,C.dark,s2,'center',800);txt('trzonek',200,1060,46,C.dark,s2,'center',800);x.globalAlpha=1;}
+ // SCENE 3 7.2-11: constructor
+ const s3=ease((t-7.2)/0.5)*(1-ease((t-10.8)/0.4));
+ if(s3>0){x.globalAlpha=s3;rr(C.paper,80,170,920,330,30);x.globalAlpha=1;}
+ txt('Konstruktor:',W/2,260,52,C.dark,s3,'center',700);
+ txt('Władysław Rdułtowski',W/2,350,70,C.red,s3);
+ txt('oficer armii carskiej polskiego pochodzenia',W/2,435,38,C.navy,s3,'center',700);
+ // SCENE 4 11-15: complexity steps
+ const s4=ease((t-11.1)/0.5);
+ if(s4>0){x.globalAlpha=s4;rr(C.navy,60,170,960,860,40);x.globalAlpha=1;
+  txt('Haczyk?',W/2,300,90,'#f2c14e',s4);
+  txt('Przed rzutem trzeba było',W/2,400,50,C.paper,s4,'center',700);
+  txt('wykonać kilka czynności.',W/2,465,50,C.paper,s4,'center',700);
+  for(let i=0;i<4;i++){const a=ease((t-11.8-i*0.35)/0.3);if(a>0){circ(C.red,240+i*200,640,70*a);txt(String(i+1),240+i*200,665,72,C.paper,a);}}
+  txt('Pod ostrzałem — łatwo o błąd.',W/2,850,52,'#f2c14e',ease((t-13.4)/0.5));
+  txt('Jego następcy służyli jeszcze w II wojnie.',W/2,950,36,C.paper,ease((t-14.0)/0.5),'center',600);}
+ txt('BROŃ WIELKIEJ WOJNY',40,70,32,C.navy,0.75,'left',800);
+ }
+const IMG={};['kaukaz','granat1914','maski','rg14'].forEach(k=>{const i=new Image();i.src='../foto/'+k+'.jpg';IMG[k]=i;});
+const ok=k=>IMG[k]&&IMG[k].complete&&IMG[k].naturalWidth>0;
+// photo print: sepia, white border, tape, slow zoom (Ken Burns)
+function photo(k,cx,cy,w,h,rot,a,zoom,cap){if(a<=0||!ok(k))return;const im=IMG[k];
+ x.save();x.globalAlpha=a;x.translate(cx,cy+(1-a)*80);x.rotate(rot);
+ x.fillStyle='rgba(0,0,0,.25)';x.fillRect(-w/2-22+14,-h/2-22+18,w+44,h+(cap?120:44));
+ x.fillStyle='#f7f0de';x.fillRect(-w/2-22,-h/2-22,w+44,h+(cap?120:44));
+ x.save();x.beginPath();x.rect(-w/2,-h/2,w,h);x.clip();
+ const s=Math.max(w/im.naturalWidth,h/im.naturalHeight)*zoom;x.filter='sepia(.55) contrast(1.08) brightness(.98)';
+ x.drawImage(im,-im.naturalWidth*s/2,-im.naturalHeight*s/2,im.naturalWidth*s,im.naturalHeight*s);x.filter='none';x.restore();
+ x.fillStyle='rgba(230,214,170,.85)';x.save();x.translate(-w/2+30,-h/2-20);x.rotate(-0.5);x.fillRect(-60,-18,120,36);x.restore();
+ x.save();x.translate(w/2-30,-h/2-20);x.rotate(0.5);x.fillRect(-60,-18,120,36);x.restore();
+ if(cap){x.fillStyle='#2b2a26';x.font='italic 600 40px "DejaVu Serif",serif';x.textAlign='center';x.fillText(cap,0,h/2+68);}
+ x.restore();}
+function dim(a){if(a<=0)return;x.fillStyle='rgba(31,42,68,'+0.55*a+')';x.fillRect(0,0,W,H);}
+const RAW=[[3.0,null],[3.6,'kaukaz'],[7.8,null],[3.6,'maski'],[5.4,null]];let SEG=[],END=0;
+function buildSeg(){SEG=[];let T=0,tb=0;RAW.forEach(r=>{if(r[1]&&!ok(r[1]))return;SEG.push([T,T+r[0],r[1],tb]);T+=r[0];if(!r[1])tb+=r[0];});END=T;}
+window.render=function(T){if(!SEG.length)buildSeg();
+ let s=SEG.find(q=>T>=q[0]&&T<q[1])||SEG[SEG.length-1];
+ const tb=s[2]?s[3]:s[3]+(T-s[0]);base(tb);
+ if(s[2]){const k=(T-s[0])/(s[1]-s[0]);const a=ease(k/0.12)*(1-ease((k-0.88)/0.12));dim(a);
+  const cap=s[2]=='kaukaz'?'Front wschodni, 1915':'Rosyjscy żołnierze w maskach przeciwgazowych';
+  photo(s[2],W/2,H/2-60,900,s[2]=='kaukaz'?660:960,s[2]=='kaukaz'?-0.03:0.025,a,1.02+k*0.08,cap);}
+ // real grenade inset during grenade scene
+ if(!s[2]&&tb>4.3&&tb<7.0){const a=ease((tb-4.3)/0.4)*(1-ease((tb-6.6)/0.4));photo('granat1914',235,1450,250,560,-0.06,a,1.0,null);
+  if(a>0){x.globalAlpha=a;rr(C.red,60,1790,370,62,8);txt('prawdziwy egzemplarz',245,1832,30,C.paper,a);x.globalAlpha=1;}}
+ if(T>END-1.8)txt('Zdjęcie: domena publiczna, Wikimedia Commons',W/2,1880,28,C.paper,ease((T-END+1.8)/0.5),'center',600);
+ x.drawImage(g,(T*97%2)|0,0,W+2,H);
+};
+window.addEventListener('load',()=>render(0));
+</script></body></html>

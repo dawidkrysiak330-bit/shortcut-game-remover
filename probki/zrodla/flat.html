@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1080,H=1920;
+const clamp=t=>Math.max(0,Math.min(1,t)),ease=t=>{t=clamp(t);return 1-Math.pow(1-t,3)},lerp=(a,b,t)=>a+(b-a)*t;
+const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+const mix=(a,b,t)=>{a=hex(a);b=hex(b);return 'rgb('+a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(',')+')'};
+// day -> night palettes
+const PAL={sky:['#f2d7b6','#1d2a4a'],sun:['#f08a5d','#efe6cf'],hill1:['#7fb7a4','#24485a'],hill2:['#3f8f7f','#183a46'],hill3:['#2a6b5f','#112c36'],
+ tree:['#1f5249','#0c2129'],ground:['#e3b27a','#2b2f45'],log:['#9a5a3c','#4a3046'],
+ coat:['#e8604c','#a8404a'],pants:['#2d3a64','#1e2647'],skin:['#f3c29b','#b9907a'],hat:['#f4b942','#b88a3a'],basket:['#c98a4b','#7a5a40'],
+ cap:['#e9963e','#c8823a'],stem:['#f6ecd6','#d9e8d6'],text:['#1d2a4a','#f6ecd6']};
+let N=0;const col=k=>mix(PAL[k][0],PAL[k][1],N);
+// grain
+const g=document.createElement('canvas');g.width=540;g.height=960;const gx=g.getContext('2d');const id=gx.createImageData(540,960);
+for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=22;}gx.putImageData(id,0,0);
+function shape(cl,pts){x.fillStyle=cl;x.beginPath();x.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=2)x.lineTo(pts[i],pts[i+1]);x.closePath();x.fill();}
+function rr(cl,X,Y,w,h,r){x.fillStyle=cl;x.beginPath();x.roundRect(X,Y,w,h,r);x.fill();}
+function circ(cl,X,Y,r){x.fillStyle=cl;x.beginPath();x.arc(X,Y,r,0,7);x.fill();}
+function hill(cl,y,amp,ph){x.fillStyle=cl;x.beginPath();x.moveTo(0,H);for(let X=0;X<=W;X+=20)x.lineTo(X,y+Math.sin(X/260+ph)*amp);x.lineTo(W,H);x.fill();}
+function pine(X,Y,h,cl){shape(cl,[X,Y-h,X-h*0.28,Y,X+h*0.28,Y]);}
+function shroom(X,Y,s,glow){x.save();x.translate(X,Y);x.scale(s,s);
+  shape(col('stem'),[-16,0,16,0,10,-120,-10,-120]);
+ x.fillStyle=col('cap');x.beginPath();x.moveTo(-85,-110);x.quadraticCurveTo(0,-210,85,-110);x.closePath();x.fill();
+ x.restore();}
+// character: tall, tiny head, no face
+function person(X,Y,t,walk,look){
+ const sw=walk?Math.sin(t*7):0,bob=walk?Math.abs(Math.sin(t*7))*-10:0;
+ x.save();x.translate(X,Y+bob);
+ // legs
+ x.save();x.translate(-18,-330);x.rotate(sw*0.35);rr(col('pants'),-16,0,32,330,16);rr(col('pants'),-20,310,52,22,11);x.restore();
+ x.save();x.translate(18,-330);x.rotate(-sw*0.35);rr(col('pants'),-16,0,32,330,16);rr(col('pants'),-20,310,52,22,11);x.restore();
+ // back arm
+ x.save();x.translate(-40,-560);x.rotate(-sw*0.3);rr(col('coat'),-14,0,28,210,14);circ(col('skin'),0,215,16);x.restore();
+ // body coat
+ shape(col('coat'),[-62,-600,62,-600,78,-300,-78,-300]);
+ // front arm with basket
+ x.save();x.translate(40,-560);x.rotate(look?-0.6:0.15+sw*0.2);rr(col('coat'),-14,0,28,200,14);circ(col('skin'),0,205,16);
+  x.translate(0,230);shape(col('basket'),[-55,0,55,0,40,70,-40,70]);x.strokeStyle=col('basket');x.lineWidth=8;x.beginPath();x.arc(0,0,40,Math.PI,0);x.stroke();x.restore();
+ // neck, head (tiny), hat
+ rr(col('skin'),-12,-640,24,50,8);circ(col('skin'),look?10:0,-672,40);
+ x.fillStyle=col('hat');x.beginPath();x.arc(look?10:0,-680,44,Math.PI,0);x.fill();circ(col('hat'),look?10:0,-728,12);
+ x.restore();}
+function txt(s,y,size,a,cl,italic){if(a<=0)return;x.save();x.globalAlpha=a;x.font=(italic?'italic ':'')+'800 '+size+'px "DejaVu Sans",sans-serif';x.textAlign='center';x.fillStyle=cl;x.fillText(s,W/2,y+(1-a)*30);x.restore();}
+window.render=function(t){
+ N=ease((t-3.2)/2);
+ x.fillStyle=col('sky');x.fillRect(0,0,W,H);
+ // sun -> moon
+ circ(col('sun'),lerp(780,800,N),lerp(560,520,N),lerp(120,80,N));
+ if(N>0.3){x.globalAlpha=(N-0.3)/0.7;circ(mix('#f2d7b6','#1d2a4a',N),lerp(780,830,N),lerp(560,500,N),70);x.globalAlpha=1;}
+ // stars
+ if(N>0.5){const R=[[120,180],[300,90],[520,240],[660,140],[940,260],[210,380],[980,620]];R.forEach((p,i)=>{x.globalAlpha=(N-0.5)*2*(0.6+0.4*Math.sin(t*3+i));circ('#f6ecd6',p[0],p[1],5);});x.globalAlpha=1;}
+ hill(col('hill1'),900,40,0.5);
+ for(let i=0;i<14;i++)pine(i*85+20,980+Math.sin(i)*20,220+(i%3)*50,col('hill2'));
+ hill(col('hill2'),1080,30,2);
+ for(let i=0;i<8;i++)pine(i*150-30,1220,380+(i%2)*90,col('tree'));
+ x.fillStyle=col('ground');x.fillRect(0,1450,W,H-1450);
+ // log
+ rr(col('log'),150,1560,560,90,45);circ(mix('#d9a066','#6a4a5a',N),190,1605,38);
+ const glow=ease((t-5)/1.2)*(0.85+0.15*Math.sin(t*4));
+ if(glow>0){x.save();x.globalAlpha=glow;x.strokeStyle='#9dffc0';x.lineWidth=7;x.lineCap='round';for(let i=0;i<9;i++){const sx=250+i*50;x.beginPath();x.moveTo(sx,1600);x.quadraticCurveTo(sx+25,1630+(i%2)*10,sx+50,1605);x.stroke();}x.restore();}
+ [[300,1570,0.8,0],[400,1565,1.05,0.2],[500,1572,0.7,0.4],[600,1568,0.9,0.6]].forEach(m=>shroom(m[0],m[1],m[2]*ease((t-0.4-m[3])/1)*1,glow));
+ // spores
+ if(glow>0)for(let i=0;i<30;i++){const sx=200+(i*137)%560,sy=1550-((t*60+i*53)%500);x.globalAlpha=glow*(0.4+0.6*Math.sin(t*3+i));circ('#c8ffd9',sx+Math.sin(t+i)*15,sy,5);}x.globalAlpha=1;
+ // character walks in, stops, looks
+ const px=lerp(-150,800,ease(t/3.6));person(px,1720,t,t<3.4,t>5.2);
+ if(t>5.6){const a=ease((t-5.6)/0.3);x.globalAlpha=a;rr('#f6ecd6',830,960,70,90,35);x.fillStyle='#1d2a4a';x.font='900 70px "DejaVu Sans"';x.textAlign='center';x.fillText('!',865,1030);x.globalAlpha=1;}
+ // text cards
+ if(t<4.6){const a=ease((t-0.5)/0.5)*(1-ease((t-4.2)/0.4));txt('W polskim lesie',260,90,a,col('text'));txt('coś świeci nocą',370,80,ease((t-1.3)/0.5)*(1-ease((t-4.2)/0.4)),'#e8604c');}
+ txt('Opieńka miodowa',250,96,ease((t-5.4)/0.5),'#9dffc0');
+ txt('Armillaria mellea',345,58,ease((t-5.9)/0.5),'#f6ecd6',true);
+ if(t>6.8){rr('#f6ecd6',90,1770,900,110,55);txt('Świeci grzybnia w próchnie!',1845,54,ease((t-7)/0.5),'#1d2a4a');}
+ x.globalAlpha=0.7;x.fillStyle=col('text');x.font='800 32px "DejaVu Sans"';x.textAlign='left';x.fillText('DZIKA POLSKA',40,70);x.globalAlpha=1;
+ x.drawImage(g,(t*97%2)|0,0,W+2,H);
+};
+render(0);
+</script></body></html>

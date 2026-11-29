@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const big=document.getElementById('c'),B=big.getContext('2d');
+const W=270,H=480,S=4;
+const lo=document.createElement('canvas');lo.width=W;lo.height=H;const x=lo.getContext('2d');
+const tc=document.createElement('canvas');tc.width=W;tc.height=60;const tx=tc.getContext('2d',{willReadFrequently:true});
+const clamp=t=>Math.max(0,Math.min(1,t));
+const lerp=(a,b,t)=>a+(b-a)*t;
+function rnd(s){return ()=>{s=(s*16807)%2147483647;return s/2147483647}}
+const R=rnd(11);
+const stars=[...Array(45)].map(()=>[R()*W|0,R()*150|0,R()*6]);
+const flies=[...Array(26)].map(()=>[R()*W,300+R()*130,R()*6,R()*0.6+0.4]);
+const far=[...Array(12)].map((_,i)=>[i*24-6+(R()*8|0),70+(R()*40|0)]);
+const near=[...Array(7)].map((_,i)=>[i*44-10+(R()*10|0),40+(R()*50|0)]);
+const shrooms=[[104,380,13,34,0],[140,378,17,46,0.25],[178,381,12,30,0.5],[76,383,9,20,0.7],[204,384,9,19,0.9]];
+const P=(c,X,Y,w=1,h=1)=>{x.fillStyle=c;x.fillRect(X|0,Y|0,w,h)};
+function mix(a,b,t){return 'rgb('+a.map((v,i)=>Math.round(lerp(v,b[i],t))).join(',')+')'}
+function pine(px,top,col,dark){const h=H-top;P(dark,px-1,top+20,3,h);
+ for(let r=0;r<h-40;r++){const w=Math.floor((r%22)*0.55+r*0.12)+1;P(col,px-w,top+r,w*2+1,1);if(r%22>16)P(dark,px-w,top+r,w*2+1,1);}}
+function mushroom(mx,my,capR,stem,g,glow){
+ const sh=Math.round(stem*g),cr=Math.max(1,Math.round(capR*g));if(g<=0)return;
+ for(let i=0;i<sh;i++){const w=i<sh*0.25?4:3;P(i%5==0?'#cbbf93':'#e9dcb8',mx-(w>>1),my-i,w,1);}
+ if(sh>8)P('#cbbf93',mx-2,my-Math.round(sh*0.7),5,1);
+ const top=my-sh;const ch=Math.max(1,Math.round(cr*0.75));
+ for(let r=0;r<ch;r++){const w=Math.round(cr*Math.pow((r+1)/ch,0.55));
+  P(r<2?'#f0b45a':r>ch-2?'#7a4416':'#c27628',mx-w,top-ch+r,w*2+1,1);}
+ P('#5a3010',mx-cr,top,cr*2+1,1);
+ const R2=rnd(mx);for(let k=0;k<cr;k++){const sx=mx-cr+2+(R2()*(cr*2-3)|0),sy=top-ch+1+(R2()*(ch-1)|0);P('#6b3a12',sx,sy);}
+ if(glow>0.05){x.globalAlpha=glow*0.5;P('#8dffa8',mx-cr-1,top,cr*2+3,1);x.globalAlpha=1;}}
+// pixel text: draw to offscreen, threshold, outline
+function ptext(str,cy,size,col,prog,italic){
+ const n=Math.floor(str.length*clamp(prog));if(n<=0)return;const s=str.slice(0,n);
+ tx.clearRect(0,0,W,60);tx.font=(italic?'italic ':'')+'bold '+size+'px "DejaVu Sans Mono",monospace';tx.textAlign='center';tx.textBaseline='middle';
+ tx.fillStyle='#fff';tx.fillText(s,W/2,30);const d=tx.getImageData(0,0,W,60).data;
+ const m=(X,Y)=>X>=0&&X<W&&Y>=0&&Y<60&&d[(Y*W+X)*4+3]>120;
+ for(let Y=0;Y<60;Y++)for(let X=0;X<W;X++){if(!m(X,Y)&&(m(X+1,Y)||m(X-1,Y)||m(X,Y+1)||m(X,Y-1)||m(X,Y-2)||m(X+1,Y-2)))P('#0b0b14',X,cy-30+Y);}
+ for(let Y=0;Y<60;Y++)for(let X=0;X<W;X++)if(m(X,Y))P(col,X,cy-30+Y);}
+window.render=function(t){
+ const n=clamp((t-3)/2.5);
+ // banded sky (dithered steps)
+ const topC=[[94,140,170],[10,14,40]],botC=[[150,180,150],[20,40,48]];
+ for(let y=0;y<300;y+=6){const k=y/300;const c=mix(topC[0].map((v,i)=>lerp(v,botC[0][i],k)),topC[1].map((v,i)=>lerp(v,botC[1][i],k)),Math.round(n*4)/4);P(c,0,y,W,6);
+  if(y%12==0){x.globalAlpha=0.08;for(let X=(y/6)%2;X<W;X+=2)P('#000',X,y+5);x.globalAlpha=1;}}
+ stars.forEach(s=>{if(n>0.5&&Math.sin(t*3+s[2])>-0.3)P('#fff6c8',s[0],s[1]);});
+ const my=Math.round(lerp(175,135,n)),mc=n>0.5?'#f3f0c8':'#fff3a0';P(mc,212,my,16,20);P(mc,208,my+3,24,14);P(mc,210,my+1,20,18);P(n>0.5?'#d8d4a8':'#f0d870',214,my+5,4,4);P(n>0.5?'#d8d4a8':'#f0d870',222,my+12,3,3);
+ far.forEach(f=>pine(f[0],f[1]+60,n>0.5?'#132a2a':'#2f5a4a',n>0.5?'#0d1e1e':'#244638'));
+ near.forEach((f,i)=>pine(f[0]+Math.round(Math.sin(t*0.8+i)),f[1]+80,n>0.5?'#0c1a14':'#1d3d2a',n>0.5?'#07110c':'#132a1c'));
+ P(n>0.5?'#0a140e':'#1e3420',0,360,W,H-360);for(let X=0;X<W;X+=3)P(n>0.5?'#0f1d14':'#2b4a2c',X,358+(X*7%3),2,2);
+ // log
+ P('#4a2f1b',50,378,170,18);P('#3a2414',50,392,170,4);P('#6b4528',52,378,166,2);P('#5c3b22',44,378,8,18);P('#7b5634',46,381,4,12);
+ const glow=clamp((t-5)/1.2)*(Math.sin(t*4)>-0.6?1:0.6);
+ if(glow>0)for(let i=0;i<40;i++){const gx=56+i*4,gy=384+Math.round(Math.sin(i*1.7)*3);x.globalAlpha=glow;P('#8dffa8',gx,gy,i%3?2:3,1);P('#4fd27a',gx+1,gy+1);x.globalAlpha=1;}
+ shrooms.forEach(m=>mushroom(m[0],m[1],m[2],m[3],Math.round(clamp((t-0.3-m[4])/1.2)*8)/8,glow));
+ flies.forEach(f=>{if(glow<=0)return;const fx=(f[0]+Math.sin(t*f[3]+f[2])*12)|0,fy=(f[1]-((t*8*f[3])%60))|0;if(Math.sin(t*5+f[2])>0){P('#b8ffc8',fx,fy);x.globalAlpha=0.4;P('#8dffa8',fx-1,fy,3,1);P('#8dffa8',fx,fy-1,1,3);x.globalAlpha=1;}});
+ const hide=t<4.6;
+ if(hide){ptext('W POLSKIM LESIE',70,17,'#ffffff',(t-0.5)*1.4);ptext('coś świeci nocą!',96,15,'#ffe17a',(t-1.6)*1.4);}
+ ptext('OPIEŃKA MIODOWA',64,18,'#b9ffcb',(t-5.3)*1.4);
+ ptext('Armillaria mellea',88,12,'#e6f5e9',(t-6.1)*1.6,true);
+ ptext('Świeci grzybnia',428,15,'#ffffff',(t-7.0)*1.6);
+ ptext('w próchnie!',450,17,'#9dffb5',(t-7.8)*1.6);
+ ptext('DZIKA POLSKA',12,9,'#9aa39a',1);
+ B.imageSmoothingEnabled=false;B.drawImage(lo,0,0,W*S,H*S);
+};
+render(0);
+</script></body></html>

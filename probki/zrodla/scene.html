@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1080,H=1920;
+const ease=t=>t<0?0:t>1?1:1-Math.pow(1-t,3);
+const clamp=t=>Math.max(0,Math.min(1,t));
+function rnd(s){return ()=>{s=(s*16807)%2147483647;return s/2147483647}}
+const R=rnd(7);
+const stars=[...Array(70)].map(()=>[R()*W,R()*H*0.45,R()*2+0.5,R()*6]);
+const spores=[...Array(60)].map(()=>[R()*W,1150+R()*500,R()*3+1.5,R()*6,R()*40+20]);
+const trees=[...Array(9)].map((_,i)=>[i*135-40+R()*60,180+R()*200,90+R()*80]);
+const shrooms=[[430,1460,1.0,0],[560,1430,1.25,0.25],[680,1475,0.9,0.5],[340,1490,0.7,0.7],[760,1500,0.65,0.9]];
+function tree(px,top,w,col){x.fillStyle=col;x.beginPath();x.moveTo(px+w*0.45,H);x.lineTo(px+w*0.45,top+250);x.lineTo(px+w*0.55,top+250);x.lineTo(px+w*0.55,H);x.fill();
+ for(let k=0;k<6;k++){const y=top+k*110,ww=w*(0.6+k*0.35);x.beginPath();x.moveTo(px+w/2,y);x.lineTo(px+w/2-ww,y+260);x.lineTo(px+w/2+ww,y+260);x.fill();}}
+function mushroom(mx,my,s,g,glow){
+ x.save();x.translate(mx,my);x.scale(s*g,s*g);
+ x.shadowColor='rgba(140,255,170,'+0.9*glow+')';x.shadowBlur=60*glow;
+ x.fillStyle='#e9dcb8';x.beginPath();x.moveTo(-14,0);x.quadraticCurveTo(-10,-120,-8,-190);x.lineTo(8,-190);x.quadraticCurveTo(12,-120,14,0);x.fill();
+ x.fillStyle='#d4cfa3';x.fillRect(-15,-150,30,8);
+ const cap=x.createRadialGradient(0,-215,10,0,-200,95);cap.addColorStop(0,'#e8a94a');cap.addColorStop(1,'#a8641f');
+ x.fillStyle=cap;x.beginPath();x.ellipse(0,-195,90,48,0,Math.PI,0);x.quadraticCurveTo(60,-188,0,-185);x.quadraticCurveTo(-60,-188,-90,-195);x.fill();
+ x.shadowBlur=0;x.fillStyle='rgba(80,45,15,.7)';for(let i=0;i<9;i++){x.beginPath();x.arc(-55+i*14,-212-Math.sin(i)*12,3.5,0,7);x.fill();}
+ x.restore();}
+function text(str,y,size,a,col,italic){if(a<=0)return;x.save();x.globalAlpha=a;x.font=(italic?'italic ':'')+'800 '+size+'px "DejaVu Sans",sans-serif';
+ x.textAlign='center';x.lineWidth=size*0.16;x.strokeStyle='rgba(0,0,0,.75)';x.lineJoin='round';
+ x.translate(W/2,y+(1-a)*40);x.strokeText(str,0,0);x.fillStyle=col;x.fillText(str,0,0);x.restore();}
+window.render=function(t){
+ const night=ease(clamp((t-3)/2.5));
+ const bg=x.createLinearGradient(0,0,0,H);
+ bg.addColorStop(0,`rgb(${30-25*night},${50-38*night},${70-45*night})`);bg.addColorStop(1,`rgb(${12-8*night},${22-15*night},${18-12*night})`);
+ x.fillStyle=bg;x.fillRect(0,0,W,H);
+ stars.forEach(s=>{x.fillStyle=`rgba(255,255,230,${night*(0.5+0.5*Math.sin(t*2+s[3]))})`;x.beginPath();x.arc(s[0],s[1],s[2],0,7);x.fill();});
+ x.fillStyle=`rgba(240,240,210,${0.25+0.75*night})`;x.beginPath();x.arc(820,330,70,0,7);x.fill();
+ trees.forEach((tr,i)=>tree(tr[0]+Math.sin(t*0.4+i)*3,tr[1],tr[2],i%2?'#0b1a12':'#0f2318'));
+ // ground + log
+ x.fillStyle='#0a140d';x.beginPath();x.moveTo(0,1420);x.quadraticCurveTo(W/2,1360,W,1430);x.lineTo(W,H);x.lineTo(0,H);x.fill();
+ x.fillStyle='#3a2617';x.beginPath();x.ellipse(540,1520,420,70,-0.03,0,7);x.fill();
+ // glowing mycelium in log (foxfire)
+ const glow=ease(clamp((t-5)/1.5))*(0.75+0.25*Math.sin(t*3));
+ if(glow>0){x.save();x.shadowColor='#7dffa0';x.shadowBlur=40;x.strokeStyle=`rgba(150,255,180,${glow})`;x.lineWidth=5;x.lineCap='round';
+  for(let i=0;i<14;i++){const sx=180+i*52;x.beginPath();x.moveTo(sx,1515);x.bezierCurveTo(sx+20,1540+(i%3)*8,sx+40,1500,sx+70,1530-(i%2)*15);x.stroke();}x.restore();}
+ shrooms.forEach(m=>mushroom(m[0],m[1],m[2],ease(clamp((t-0.3-m[3])/1.2)),glow*0.35));
+ spores.forEach(s=>{const a=glow*(0.4+0.6*Math.sin(t*2+s[3]));const y=s[1]-((t*s[4])%300);x.fillStyle=`rgba(170,255,190,${a})`;x.beginPath();x.arc(s[0]+Math.sin(t+s[3])*15,y,s[2],0,7);x.fill();});
+ // texts
+ text('W polskim lesie',260,92,ease(clamp((t-0.6)/0.6))*(1-ease(clamp((t-4.6)/0.4))),'#fff');
+ text('coś świeci w nocy 👀',380,82,ease(clamp((t-1.4)/0.6))*(1-ease(clamp((t-4.6)/0.4))),'#ffe17a');
+ text('Opieńka miodowa',250,96,ease(clamp((t-5.4)/0.6)),'#b9ffcb');
+ text('Armillaria mellea',350,60,ease(clamp((t-5.9)/0.6)),'#e6f5e9',true);
+ text('Świeci grzybnia w próchnie,',1740,58,ease(clamp((t-7)/0.6)),'#fff');
+ text('nie kapelusz!',1820,70,ease(clamp((t-7.6)/0.6)),'#9dffb5');
+ x.fillStyle='rgba(255,255,255,.55)';x.font='600 34px "DejaVu Sans",sans-serif';x.textAlign='left';x.fillText('DZIKA POLSKA',40,70);
+};
+render(0);
+</script></body></html>

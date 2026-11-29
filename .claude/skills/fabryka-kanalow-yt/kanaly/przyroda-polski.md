@@ -6,7 +6,7 @@ Alternatywy nazw: „Leśne Sekrety”, „Co rośnie w Polsce”, „Zielnik z 
 - obietnica: „Najdziwniejsze rośliny i grzyby, które rosną kilka kilometrów od ciebie.”
 - widz docelowy: grzybiarze, działkowicze, rodzice z dziećmi, turyści, miłośnicy lasu (25–55 lat)
 - format: Shorty 3×/tydz. (pon/śr/pt) + 1 długi film co 2 tygodnie (np. „10 grzybów, które…”)
-- lektor (ElevenLabs voice_id): <uzupełnij – ciepły, spokojny męski/żeński głos, tempo umiarkowane>
+- lektor: głos Dawida – spokojnie, jak opowieść na spacerze w lesie
 - styl wizualny: zieleń lasu + kremowe napisy, font bezszeryfowy pogrubiony, nazwa łacińska kursywą
 - unikalny wkład Dawida: własne ujęcia z Puszczy Zielonej / Kurpi (telefon, 4K, 10–20 s na gatunek), lokalne ciekawostki i nazwy ludowe, sezonowość „co teraz znajdziesz w lesie”
 - powiązanie: widzowie → agroturystyka Przystań Kurpiowska / pole namiotowe Aria (link w opisie, wycieczki „na grzyby z przewodnikiem”)
@@ -22,7 +22,7 @@ Alternatywy nazw: „Leśne Sekrety”, „Co rośnie w Polsce”, „Zielnik z 
 - Grzyby: NIGDY nie mów „jadalny, możesz zbierać” jako porady rozpoznawczej. Zawsze: „nie rozpoznawaj grzybów z filmu – w razie wątpliwości grzyboznawca/sanepid”. Przy sobowtórach trujących pokaż różnice i ostrzeżenie na ekranie.
 - Gatunki chronione: zaznacz „chroniony – nie zrywać”, nie podawaj dokładnych lokalizacji rzadkich stanowisk.
 - Rośliny lecznicze/trujące: bez dawkowania i porad zdrowotnych.
-- Obraz gatunku = prawdziwe zdjęcie/wideo, nigdy AI.
+- Obraz gatunku = prawdziwe zdjęcie/wideo.
 - Każdy fakt ma źródło w karcie faktów.
 
 ## Kolejka tematów (start – 12 Shortów)
@@ -42,5 +42,5 @@ Alternatywy nazw: „Leśne Sekrety”, „Co rośnie w Polsce”, „Zielnik z 
 Długie filmy (start): „10 najdziwniejszych grzybów w Polsce”, „Rośliny mięsożerne Polski – gdzie je zobaczyć”.
 
 ## Rejestr odcinków
-| nr | data | tytuł | link | koszt kredytów | czas Dawida | wyniki po 7 dniach |
-|---|---|---|---|---|---|---|
+| nr | data | tytuł | link | czas Dawida | wyniki po 7 dniach |
+|---|---|---|---|---|---|

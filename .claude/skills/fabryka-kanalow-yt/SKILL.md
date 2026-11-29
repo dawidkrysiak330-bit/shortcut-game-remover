@@ -19,11 +19,10 @@ pracujesz partiami (4–6 filmów naraz), on tylko nagrywa własne ujęcia, zatw
 | Pomysły, ocena niszy | skill `rada-pomyslow` (tryb B), connector vidIQ (słowa kluczowe, outliers) jeśli podłączony |
 | Research faktów | skill `anthropic-skills:deep-research`, WebSearch |
 | Scenariusz, opis, tagi | ten skill + `marketing:content-creation` |
-| Lektor | ElevenLabs `creative_generate_speech` – zawsze ten sam `voice_id` z pliku kanału |
-| Obraz/wideo pomocnicze | Higgsfield `generate_image` / `generate_video` (tylko klimat, nigdy do rozpoznawania gatunku) |
-| Montaż | Higgsfield Editing Room (`/editing-room`) albo CapCut u Dawida |
-| Miniatury | Canva (`small-business:canva-creator`) lub Higgsfield `generate_image` |
-| Prognoza | Higgsfield `virality_predictor` dla gotowego Shorta (opcjonalnie) |
+| Lektor | głos Dawida nagrany telefonem (dyktafon, cicho w pomieszczeniu, 1 podejście na scenariusz) |
+| Obraz/wideo | ujęcia Dawida + Wikimedia Commons / iNaturalist z licencją CC |
+| Montaż | CapCut u Dawida (szablon kanału zapisany w CapCut) |
+| Miniatury | Canva (`small-business:canva-creator`) |
 | Publikacja | skill `postiz:postiz` – YouTube + TikTok + Instagram, najpierw jako szkic |
 | Archiwum | Google Drive: folder `YT/<slug>/<nr>-<tytuł>/` |
 | Raport | `small-business:growth-pulse` / dane z YouTube Studio |
@@ -34,20 +33,19 @@ pracujesz partiami (4–6 filmów naraz), on tylko nagrywa własne ujęcia, zatw
 3. **Scenariusz**
    - Short (35–55 s, 9:16): hook ≤ 2 s („Ten grzyb świeci w nocy. I rośnie pod Ostrołęką.”), 3 fakty, pętla do początku, CTA tylko w opisie.
    - Długi (6–10 min, 16:9): hook 15 s, 5–7 rozdziałów, rozdziały w opisie z timestampami.
-4. **Lektor** – ElevenLabs, voice_id z pliku kanału, jedna generacja; poprawki tylko zdań, nie całości.
-5. **Obraz** – kolejność preferencji: (a) ujęcia Dawida, (b) Wikimedia Commons / iNaturalist z licencją CC BY/CC BY-SA (zapisz autora do opisu), (c) AI tylko jako tło/klimat.
+4. **Lektor** – Dawid czyta scenariusz do telefonu (Short ≈ 3 min pracy). Scenariusz pisz krótkimi zdaniami, łatwymi do przeczytania na głos.
+5. **Obraz** – kolejność preferencji: (a) ujęcia Dawida, (b) Wikimedia Commons / iNaturalist z licencją CC BY/CC BY-SA (zapisz autora do opisu).
 6. **Montaż** – napisy wypalone, duże, max 6 słów na ekranie; nazwa polska + łacińska przy pierwszym pokazaniu gatunku.
 7. **Miniatura + tytuł** – 3 warianty, Dawid wybiera jeden (lub test A/B w YouTube Studio).
 8. **Kontrola** – checklista bezpieczeństwa z pliku kanału + zgodność z zasadami YouTube (niżej).
 9. **Publikacja** – postiz jako szkice dla całej partii. Publikujesz dopiero po jednym „tak” Dawida na partię.
-10. **Zapis** – link, koszt kredytów (ElevenLabs/Higgsfield), czas pracy → rejestr w pliku kanału.
+10. **Zapis** – link, czas pracy → rejestr w pliku kanału.
 
 ## Zasady YouTube (obowiązkowe)
-- Treści z realistycznym obrazem/głosem AI → zaznacz „Zmienione lub syntetyczne treści” przy publikacji.
-- Monetyzacja: YouTube nie płaci za masowe, powtarzalne treści bez wkładu twórcy. Każdy film musi mieć coś unikalnego: własne ujęcia, własny komentarz, lokalny kontekst. Nie publikuj identycznego szablonu z podmienionym tematem.
+- Monetyzacja: YouTube nie płaci za masowe, powtarzalne treści bez wkładu twórcy. Każdy film musi mieć coś unikalnego: własny głos, własne ujęcia, własny komentarz, lokalny kontekst. Nie publikuj identycznego szablonu z podmienionym tematem.
 - Zdjęcia i muzyka tylko z licencją; muzyka z biblioteki audio YouTube.
 - Kanały: osobne konto marki (Brand Account) na każdy kanał, wszystkie pod jednym kontem Google Dawida.
 
 ## Raport tygodniowy
-Opublikowane filmy, wyświetlenia, średni czas oglądania, % obejrzenia Shortów, subskrypcje, koszt na film, czas Dawida.
+Opublikowane filmy, wyświetlenia, średni czas oglądania, % obejrzenia Shortów, subskrypcje, czas Dawida na film.
 Na koniec: 1 rzecz do powtórzenia, 1 do zmiany, kolejka na następny tydzień.

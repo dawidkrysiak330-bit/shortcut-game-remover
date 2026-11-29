@@ -1,12 +1,16 @@
-# LeadScope Lite (Opcja 1 — wersja bazowa)
+# LeadScope Lite — znajdź klientów
 
-Strona w przeglądarce: wpisujesz frazy (jak w wyszukiwarce Map), wybierasz województwo — program:
+Prosta strona: **wpisujesz, co sprzedajesz, wybierasz województwo, klikasz „Szukaj klientów”.**
 
-1. pyta **oficjalne Google Places API** (bez scrapowania Google Maps),
-2. usuwa duplikaty (ta sama firma z kilku fraz, ta sama domena/telefon),
-3. odwiedza strony www firm (z poszanowaniem `robots.txt`, jawny User-Agent, przerwy między zapytaniami) i zbiera **NIP, rolowy e-mail (biuro@, info@…), telefon ze strony kontaktowej**,
-4. opcjonalnie uzupełnia oficjalną nazwę, adres i status VAT z **Białej listy VAT** (po NIP),
-5. eksportuje CSV.
+1. Program podpowiada, jakie firmy kupują Twój produkt (np. „palety” → magazyny, firmy logistyczne, producenci mebli).
+   Podpowiedzi pochodzą z wbudowanego słownika (`src/buyers.ts`, bez AI, za darmo). Możesz je odznaczyć albo dopisać własne.
+2. Szuka takich firm w województwie przez **oficjalne Google Places API**.
+3. Odwiedza ich strony www i dopisuje NIP, firmowy e-mail (biuro@, info@…) i telefon; oficjalną nazwę dopisuje z Białej listy VAT.
+4. Pokazuje listę: firma, dlaczego może kupić, telefon, e-mail, www, NIP — i pozwala pobrać ją jako CSV.
+
+Gdy produktu nie ma w słowniku, strona prosi o wpisanie, kto go kupuje. Słownik możesz rozbudowywać — to zwykła lista w `src/buyers.ts`.
+
+**Podgląd online (demo):** `node scripts/build-preview.ts podglad.html` tworzy jeden plik HTML z fikcyjnymi firmami, bez serwera.
 
 Wersja docelowa (ICP z AI, rejestry GUS/KRS, scoring %, karta leada, wielu klientów) jest w katalogu [`../leadscope`](../leadscope). Lite korzysta z jej kodu (normalizacja NIP/telefonu, robots.txt, regiony), więc nic nie trzeba przepisywać przy przejściu.
 

@@ -3,154 +3,210 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>LeadScope Lite</title>
+<title>LeadScope</title>
 <style>
-  :root { --fg:#1d2330; --muted:#667085; --bg:#f6f7f9; --card:#fff; --accent:#2457d6; --danger:#c0352b; --border:#e2e5ea; }
+  /* Prosty układ: jedna kolumna — formularz na górze, lista firm pod spodem. */
+  :root { --bg:#f4f6f8; --card:#ffffff; --fg:#17202b; --muted:#5f6b7a; --line:#e1e6ec; --accent:#1f5fd1; --accent-soft:#e7effc; --ok:#1d7a46; --warn-bg:#fff7df; --warn-line:#efd68a; --danger:#b83227; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#11161d; --card:#19212b; --fg:#e8edf3; --muted:#9aa6b4; --line:#2a3541; --accent:#6b9cf0; --accent-soft:#1f2d44; --ok:#5cc28a; --warn-bg:#2d2715; --warn-line:#5a4b1f; --danger:#f0786c; color-scheme: dark; } }
+  :root[data-theme="dark"] { --bg:#11161d; --card:#19212b; --fg:#e8edf3; --muted:#9aa6b4; --line:#2a3541; --accent:#6b9cf0; --accent-soft:#1f2d44; --ok:#5cc28a; --warn-bg:#2d2715; --warn-line:#5a4b1f; --danger:#f0786c; color-scheme: dark; }
   * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--fg); background:var(--bg); }
-  main { max-width:1150px; margin:0 auto; padding:16px; }
-  h1 { margin:8px 0 0; color:var(--accent); }
-  .card { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:16px; margin:14px 0; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
-  label { display:block; font-weight:500; }
-  label.inline { display:inline-flex; gap:6px; align-items:center; margin-right:16px; font-weight:400; }
-  input, select, textarea { width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; font:inherit; }
-  label.inline input { width:auto; }
-  button { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:8px 14px; font:inherit; cursor:pointer; }
-  button.danger { background:var(--danger); } button:disabled { opacity:.5; }
-  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  .bar { height:14px; background:#e6e9ef; border-radius:7px; overflow:hidden; margin:8px 0; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:1080px; margin:0 auto; padding-block:20px 40px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+  h1 { margin:0; font-size:26px; letter-spacing:-.01em; }
+  .lead { margin:4px 0 0; color:var(--muted); }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-top:16px; }
+  .form { display:grid; grid-template-columns: 2fr 1fr auto; gap:12px; align-items:end; }
+  @media (max-width:720px) { .form { grid-template-columns:1fr; } }
+  label { display:block; font-weight:600; font-size:14px; margin-bottom:6px; }
+  input, select { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:8px; font:inherit; background:var(--card); color:var(--fg); }
+  input:focus, select:focus, button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:11px 18px; font:inherit; font-weight:600; cursor:pointer; white-space:nowrap; }
+  button:disabled { opacity:.5; cursor:default; }
+  button.ghost { background:transparent; color:var(--accent); border:1px solid var(--line); font-weight:500; padding:8px 12px; }
+  .buyers { margin-top:14px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .buyers .label { color:var(--muted); font-size:14px; margin-right:4px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:999px; padding:5px 12px; font-size:14px; cursor:pointer; background:var(--card); color:var(--fg); user-select:none; }
+  .chip input { width:auto; margin:0; }
+  .chip.on { background:var(--accent-soft); border-color:var(--accent); }
+  .add { display:inline-flex; gap:6px; }
+  .add input { width:200px; padding:5px 10px; border-radius:999px; font-size:14px; }
+  .hint { margin-top:10px; font-size:14px; color:var(--muted); }
+  .error { color:var(--danger); font-weight:500; }
+  .status { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .bar { flex:1; min-width:180px; height:10px; background:var(--line); border-radius:5px; overflow:hidden; }
   .bar > div { height:100%; width:0; background:var(--accent); transition:width .3s; }
-  .muted { color:var(--muted); } .small { font-size:13px; } .error { color:var(--danger); }
-  .warning { background:#fff6db; border:1px solid #f0d27a; border-radius:6px; padding:10px; }
-  .demo { background:#ffe9a8; text-align:center; padding:6px; font-weight:600; }
-  table { width:100%; border-collapse:collapse; background:var(--card); font-size:14px; }
-  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
-  .src { color:var(--muted); font-size:11px; display:block; }
-  .tablewrap { overflow-x:auto; }
-  .attr { font-size:12px; color:var(--muted); }
+  .toolbar { display:flex; gap:12px; align-items:center; flex-wrap:wrap; justify-content:space-between; }
+  .toolbar b { font-size:17px; }
+  .tablewrap { overflow-x:auto; margin-top:12px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; padding:8px; border-bottom:1px solid var(--line); }
+  td { padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  td a { color:var(--accent); text-decoration:none; } td a:hover { text-decoration:underline; }
+  .name { font-weight:600; }
+  .sub { display:block; color:var(--muted); font-size:12px; }
+  .why { display:inline-block; background:var(--accent-soft); color:var(--fg); border-radius:6px; padding:2px 8px; font-size:12px; margin:0 4px 4px 0; }
+  .none { color:var(--muted); }
+  .note { margin-top:14px; font-size:13px; color:var(--muted); background:var(--warn-bg); border:1px solid var(--warn-line); border-radius:8px; padding:10px 12px; }
+  .foot { margin-top:10px; font-size:12px; color:var(--muted); }
+  .demo { background:var(--warn-bg); border-bottom:1px solid var(--warn-line); text-align:center; padding:6px 16px; font-size:13px; font-weight:600; }
+  @media (prefers-reduced-motion: reduce) { .bar > div { transition:none; } }
 </style>
 </head>
 <body>
-<div id="demo" class="demo" hidden>TRYB DEMO — dane fikcyjne, bez zapytań do Google</div>
+<div id="demo" class="demo" hidden>TRYB DEMO — firmy są fikcyjne</div>
 <main>
-  <h1>LeadScope Lite</h1>
-  <p class="muted">Wpisz frazy (jak w wyszukiwarce Map) — program pyta oficjalne Google Places API, odwiedza strony firm (z poszanowaniem robots.txt) i zbiera dane firmowe.</p>
+  <h1>Znajdź klientów</h1>
+  <p class="lead">Wpisz, co sprzedajesz, wybierz województwo — pokażemy firmy, które mogą to kupić.</p>
 
-  <section class="card">
-    <div class="grid">
-      <label>Frazy — jedna w linii (max 10)
-        <textarea id="phrases" rows="5" placeholder="producent mebli&#10;hurtownia budowlana&#10;magazyn logistyczny"></textarea>
-      </label>
+  <section class="panel">
+    <div class="form">
       <div>
-        <label>Województwo *<select id="region"><option value="">— wybierz —</option></select></label>
-        <label>Miasto (opcjonalnie)<input id="city" placeholder="np. Kraków" /></label>
-        <label>Promień od miasta, km<input id="radius" type="number" min="1" max="300" /></label>
+        <label for="product">Co sprzedajesz?</label>
+        <input id="product" placeholder="np. palety, odzież robocza, kawa do biur" autocomplete="off" />
       </div>
       <div>
-        <label>Maks. liczba firm<input id="max" type="number" min="10" max="200" value="100" /></label>
-        <label class="inline"><input id="crawl" type="checkbox" checked /> odwiedź strony www (NIP, e-mail, telefon)</label>
-        <label class="inline"><input id="bl" type="checkbox" /> uzupełnij z Białej listy VAT (po NIP)</label>
+        <label for="region">Województwo</label>
+        <select id="region"><option value="">— wybierz —</option></select>
       </div>
+      <button id="start">Szukaj klientów</button>
     </div>
-    <div class="row" style="margin-top:12px">
-      <button id="start">Szukaj</button>
-      <button id="cancel" class="danger" hidden>Przerwij</button>
-      <span id="msg" class="error"></span>
+
+    <div id="buyersBox" class="buyers" hidden>
+      <span class="label">Szukamy firm typu:</span>
+      <span id="chips" style="display:contents"></span>
+      <span class="add"><input id="addBuyer" placeholder="+ dodaj własny typ" /></span>
     </div>
-    <div class="small muted" id="quota"></div>
-    <div class="small muted">Jedno wyszukiwanie zużywa do 3 zapytań na frazę (+1, jeśli podasz miasto). Szacunek dla wpisanych fraz: <b id="estimate">0</b>.</div>
+    <div id="hint" class="hint" hidden></div>
+    <div id="msg" class="error"></div>
   </section>
 
-  <section class="card" id="progressCard" hidden>
-    <div class="bar"><div id="bar"></div></div>
-    <div id="stage"></div>
-    <div class="small muted" id="cost"></div>
+  <section class="panel" id="progressBox" hidden>
+    <div class="status">
+      <div class="bar"><div id="bar"></div></div>
+      <span id="stage"></span>
+      <button id="cancel" class="ghost">Przerwij</button>
+    </div>
   </section>
 
-  <section class="card" id="resultsCard" hidden>
-    <div class="row">
+  <section class="panel" id="resultsBox" hidden>
+    <div class="toolbar">
       <b id="count"></b>
-      <label class="inline"><input id="onlyWww" type="checkbox" /> tylko ze stroną www</label>
-      <label class="inline"><input id="onlyNip" type="checkbox" /> tylko z NIP</label>
-      <label class="inline"><input id="onlyContact" type="checkbox" /> tylko z e-mailem lub telefonem ze strony</label>
-      <a id="export"><button>Eksport CSV</button></a>
+      <a id="export"><button class="ghost" id="exportBtn">Pobierz listę (CSV)</button></a>
     </div>
-    <p class="warning small">⚠️ Program nie wysyła e-maili i nie dzwoni. <b>Pierwszy kontakt marketingowy e-mailem lub telefonem wymaga uprzedniej zgody odbiorcy</b> (art. 398 Prawa komunikacji elektronicznej) — także w B2B. JDG to dane osobowe (RODO).</p>
-    <p class="small muted">Eksport CSV nie zawiera treści z Google (nazwy, adresu, telefonu z Map) — tylko place_id i link do Map. Dane w eksporcie pochodzą ze stron www firm i z Białej listy, z datą i źródłem.</p>
     <div class="tablewrap">
       <table id="table">
-        <thead><tr><th>Firma (Google Maps)</th><th>WWW</th><th>NIP</th><th>E-mail firmowy</th><th>Telefon</th><th>Biała lista</th><th>Frazy</th></tr></thead>
+        <thead><tr><th>Firma</th><th>Dlaczego</th><th>Telefon</th><th>E-mail</th><th>Strona www</th><th>NIP</th></tr></thead>
         <tbody></tbody>
       </table>
     </div>
-    <p class="attr">Dane w kolumnie „Firma”: © Google Maps</p>
+    <p class="note">Program nie wysyła e-maili ani nie dzwoni. Pierwszy kontakt handlowy e-mailem lub telefonem wymaga wcześniejszej zgody odbiorcy (art. 398 Prawa komunikacji elektronicznej) — także między firmami.</p>
+    <p class="foot">Nazwy i adresy: © Google Maps. <span id="quota"></span></p>
   </section>
 </main>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-let jobId = null, timer = null, last = null;
+let buyers = [];          // [{ name, on }]
+let lastProduct = "";
+let jobId = null, last = null;
 
-const showQuota = (q) => { $("quota").textContent = `Darmowa pula Google w tym miesiącu (${q.month}): zużyto ${q.used} z ${q.limit} zapytań, zostało ${q.remaining}.`; };
-const estimate = () => { $("estimate").textContent = $("phrases").value.split("\n").filter((s) => s.trim().length >= 2).slice(0, 10).length * 3 + ($("city").value.trim() ? 1 : 0); };
-$("phrases").oninput = estimate; $("city").oninput = estimate;
 fetch("/api/config").then((r) => r.json()).then((c) => {
   $("demo").hidden = !c.mock;
-  showQuota(c.quota);
+  if (c.preview) $("export").hidden = true;      // w podglądzie online pobieranie nie działa
   for (const r of c.regions) $("region").insertAdjacentHTML("beforeend", `<option value="${r.code}">${esc(r.name)}</option>`);
+  showQuota(c.quota);
 });
 
+function showQuota(q) {
+  if (q) $("quota").textContent = `Darmowe zapytania Google w tym miesiącu: zostało ${q.remaining} z ${q.limit}.`;
+}
+
+// --- Co sprzedajesz → typy firm, które to kupują ---
+async function loadBuyers() {
+  const product = $("product").value.trim();
+  if (product === lastProduct) return;
+  lastProduct = product;
+  if (product.length < 2) { buyers = []; renderBuyers(); return; }
+  const r = await (await fetch(`/api/suggest?product=${encodeURIComponent(product)}`)).json();
+  buyers = r.buyers.map((name) => ({ name, on: true }));
+  renderBuyers();
+}
+
+function renderBuyers() {
+  const known = buyers.length > 0;
+  $("buyersBox").hidden = $("product").value.trim().length < 2;
+  $("chips").innerHTML = buyers.map((b, i) =>
+    `<label class="chip ${b.on ? "on" : ""}"><input type="checkbox" data-i="${i}" ${b.on ? "checked" : ""} />${esc(b.name)}</label>`).join("");
+  $("hint").hidden = known || $("product").value.trim().length < 2;
+  $("hint").textContent = "Nie znam tego produktu. Wpisz w polu „+ dodaj własny typ”, kto go kupuje — np. hotel, warsztat samochodowy — i naciśnij Enter.";
+}
+
+$("chips").addEventListener("change", (e) => {
+  const i = e.target.dataset.i;
+  if (i !== undefined) { buyers[i].on = e.target.checked; renderBuyers(); }
+});
+$("addBuyer").addEventListener("keydown", (e) => {
+  if (e.key !== "Enter") return;
+  const v = e.target.value.trim();
+  if (v.length >= 2 && !buyers.some((b) => b.name === v)) buyers.push({ name: v, on: true });
+  e.target.value = "";
+  renderBuyers();
+});
+let t;
+$("product").addEventListener("input", () => { clearTimeout(t); t = setTimeout(loadBuyers, 350); });
+$("product").addEventListener("keydown", (e) => { if (e.key === "Enter") $("start").click(); });
+
+// --- Wyszukiwanie ---
 $("start").onclick = async () => {
   $("msg").textContent = "";
+  await loadBuyers();
+  const selected = buyers.filter((b) => b.on).map((b) => b.name);
+  if ($("product").value.trim().length < 2) { $("msg").textContent = "Wpisz, co sprzedajesz."; return; }
+  if (!selected.length) { $("msg").textContent = "Dodaj co najmniej jeden typ firm, których szukamy."; return; }
+  if (!$("region").value) { $("msg").textContent = "Wybierz województwo."; return; }
   const res = await fetch("/api/search", {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      phrases: $("phrases").value, region_code: $("region").value, city: $("city").value, radius_km: $("radius").value,
-      max_results: $("max").value, crawl_websites: $("crawl").checked, use_biala_lista: $("bl").checked,
-    }),
+    body: JSON.stringify({ buyers: selected, region_code: $("region").value }),
   });
   const data = await res.json();
   if (!res.ok) { $("msg").textContent = data.error; return; }
   jobId = data.id;
-  $("start").disabled = true; $("cancel").hidden = false; $("progressCard").hidden = false; $("resultsCard").hidden = true;
+  $("start").disabled = true;
+  $("progressBox").hidden = false; $("cancel").hidden = false;
   poll();
 };
-
 $("cancel").onclick = () => fetch(`/api/jobs/${jobId}/cancel`, { method: "POST" });
-for (const id of ["onlyWww", "onlyNip", "onlyContact"]) $(id).onchange = () => last && render(last);
 
 async function poll() {
   const j = await (await fetch(`/api/jobs/${jobId}`)).json();
   last = j;
   $("bar").style.width = j.progress + "%";
-  $("stage").textContent = `${j.progress}% — ${j.stage}${j.error ? " — " + j.error : ""}`;
-  $("cost").textContent = `Zapytania Google Places w tym wyszukiwaniu: ${j.places_requests} · Biała lista: ${j.biala_lista_requests} (bezpłatna)` +
-    (j.price_verified ? ` · koszt ponad darmową pulę: $${j.cost_usd.toFixed(4)}` : "");
+  $("stage").textContent = j.stage;
   showQuota(j.quota);
-  if (j.quota_note) $("msg").textContent = j.quota_note;
   if (j.leads.length) render(j);
-  if (j.status === "running") timer = setTimeout(poll, 1000);
-  else { $("start").disabled = false; $("cancel").hidden = true; if (j.status === "failed") $("msg").textContent = j.error; }
+  if (j.status === "running") { setTimeout(poll, 1000); return; }
+  $("start").disabled = false; $("cancel").hidden = true;
+  if (j.status === "failed") $("msg").textContent = j.error;
+  if (j.quota_note) $("msg").textContent = j.quota_note;
 }
 
-const cell = (s) => s ? `${esc(s.value)}<span class="src">${s.source === "website" ? "strona www" : "Biała lista"} · ${s.fetched_at.slice(0, 16).replace("T", " ")}</span>` : `<span class="muted">brak</span>`;
+const val = (s) => s ? esc(s.value) : `<span class="none">—</span>`;
 
 function render(j) {
-  let leads = j.leads;
-  if ($("onlyWww").checked) leads = leads.filter((l) => l.website);
-  if ($("onlyNip").checked) leads = leads.filter((l) => l.nip);
-  if ($("onlyContact").checked) leads = leads.filter((l) => l.email || l.phone);
-  $("resultsCard").hidden = false;
-  $("count").textContent = `Firm: ${leads.length} (z ${j.leads.length})`;
+  $("resultsBox").hidden = false;
+  $("count").textContent = `Znaleziono ${j.leads.length} firm`;
   $("export").href = `/api/jobs/${j.id}/export.csv`;
-  $("table").tBodies[0].innerHTML = leads.map((l) => `<tr>
-    <td><a href="${esc(l.place.maps_url)}" target="_blank" rel="noreferrer">${esc(l.place.name)}</a><span class="src">${esc(l.place.address)}${l.place.phone ? " · " + esc(l.place.phone) : ""}</span></td>
-    <td>${l.website ? `<a href="${esc(l.website.value)}" target="_blank" rel="noreferrer">${esc(l.website.value.replace(/^https?:\/\//, ""))}</a>` : (l.place.website ? `<span class="muted small">${esc(l.www_note || "nie sprawdzono")}</span>` : '<span class="muted">brak</span>')}</td>
-    <td>${cell(l.nip)}</td><td>${cell(l.email)}</td><td>${cell(l.phone)}</td>
-    <td>${l.official_name ? cell(l.official_name) + (l.vat_status ? `<span class="src">VAT: ${esc(l.vat_status.value)}</span>` : "") : '<span class="muted">—</span>'}</td>
-    <td class="small">${esc(l.found_in.join(", "))}</td></tr>`).join("");
+  $("table").tBodies[0].innerHTML = j.leads.map((l) => {
+    // telefon: najpierw ze strony firmy, inaczej z Google
+    const phone = l.phone ? esc(l.phone.value) : (l.place.phone ? esc(l.place.phone) : `<span class="none">—</span>`);
+    const www = l.website ? `<a href="${esc(l.website.value)}" target="_blank" rel="noreferrer">${esc(l.website.value.replace(/^https?:\/\/(www\.)?/, ""))}</a>`
+      : l.place.website ? `<a href="${esc(l.place.website)}" target="_blank" rel="noreferrer">${esc(l.place.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""))}</a>` : `<span class="none">—</span>`;
+    return `<tr>
+      <td><a class="name" href="${esc(l.place.maps_url)}" target="_blank" rel="noreferrer">${esc(l.official_name?.value ?? l.place.name)}</a><span class="sub">${esc(l.place.address)}</span></td>
+      <td>${l.found_in.map((f) => `<span class="why">${esc(f)}</span>`).join("")}</td>
+      <td>${phone}</td><td>${val(l.email)}</td><td>${www}</td><td>${val(l.nip)}</td></tr>`;
+  }).join("");
 }
 </script>
 </body>

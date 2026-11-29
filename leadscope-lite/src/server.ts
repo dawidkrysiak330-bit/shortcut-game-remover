@@ -11,6 +11,7 @@ import { REGIONS } from "../../leadscope/supabase/functions/_shared/core/regions
 import { mockProviders, realProviders, type Providers } from "./providers.ts";
 import { runJob, toCsv, type Job } from "./job.ts";
 import { fileQuota, memoryQuota } from "./quota.ts";
+import { suggestBuyers } from "./buyers.ts";
 
 const envFile = new URL("../.env", import.meta.url);
 if (existsSync(envFile)) process.loadEnvFile(envFile.pathname);
@@ -67,11 +68,16 @@ const server = createServer(async (req, res) => {
     if (req.method === "GET" && url.pathname === "/api/config") {
       return send(res, 200, { mock: MOCK, price_per_request: PRICE, quota: quota.status(), regions: REGIONS.map((r) => ({ code: r.code, name: r.name })) });
     }
+    // Co sprzedajesz → kto to kupuje (słownik, bez AI)
+    if (req.method === "GET" && url.pathname === "/api/suggest") {
+      return send(res, 200, { buyers: suggestBuyers(url.searchParams.get("product") ?? "") });
+    }
     if (req.method === "POST" && url.pathname === "/api/search") {
       const b = await readJson(req);
-      const phrases = String(b.phrases ?? "").split("\n").map((s) => s.trim()).filter((s) => s.length >= 2).slice(0, 10);
+      const list = Array.isArray(b.buyers) ? b.buyers.map(String) : String(b.phrases ?? "").split("\n");
+      const phrases = list.map((s) => s.trim()).filter((s) => s.length >= 2).slice(0, 10);
       const region = REGIONS.find((r) => r.code === b.region_code);
-      if (!phrases.length) return send(res, 400, { error: "Podaj co najmniej jedną frazę" });
+      if (!phrases.length) return send(res, 400, { error: "Zaznacz albo wpisz, kogo szukać (np. hotel, warsztat samochodowy)" });
       if (!region) return send(res, 400, { error: "Wybierz województwo (filtr obowiązkowy)" });
       const radius = b.radius_km ? Number(b.radius_km) : undefined;
       if (radius && !b.city) return send(res, 400, { error: "Promień wymaga podania miasta" });
@@ -79,7 +85,7 @@ const server = createServer(async (req, res) => {
         id: randomUUID(), status: "running", stage: "Start", progress: 0, places_requests: 0, biala_lista_requests: 0, leads: [], created_at: Date.now(), cancel: false,
         params: {
           phrases, region, city: b.city ? String(b.city).slice(0, 80) : undefined, radius_km: radius && radius > 0 && radius <= 300 ? radius : undefined,
-          crawl_websites: b.crawl_websites !== false, use_biala_lista: !!b.use_biala_lista, max_results: Math.min(Number(b.max_results ?? MAX_RESULTS), 200),
+          crawl_websites: b.crawl_websites !== false, use_biala_lista: b.use_biala_lista !== false, max_results: Math.min(Number(b.max_results ?? MAX_RESULTS), 200),
         },
       };
       jobs.set(job.id, job);
